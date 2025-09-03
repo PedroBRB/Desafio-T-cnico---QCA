@@ -1,0 +1,141 @@
+### Variáveis Globais
+@baseUrl = http://localhost:3000
+@categoryId =
+@productId =
+
+### =======================================
+###           FLUXO DE CATEGORIAS
+### =======================================
+
+### 1. Criar uma nova categoria
+# @name createCategory
+POST {{baseUrl}}/categories
+Content-Type: application/json
+
+{
+  "name": "Livros",
+  "description": "Livros de ficção e não-ficção"
+}
+
+### Captura o ID da categoria criada na variável @categoryId
+@categoryId = {{createCategory.response.body.$.id}}
+
+### Separador para clareza
+###
+
+### 2. Listar todas as categorias
+GET {{baseUrl}}/categories
+
+### Separador para clareza
+###
+
+### 3. Buscar a categoria recém-criada pelo ID
+GET {{baseUrl}}/categories/{{categoryId}}
+
+### Separador para clareza
+###
+
+### 4. Atualizar a categoria recém-criada
+PATCH {{baseUrl}}/categories/{{categoryId}}
+Content-Type: application/json
+
+{
+  "name": "Livros & Quadrinhos"
+}
+
+
+### =======================================
+###           FLUXO DE PRODUTOS
+### =======================================
+
+### 5. Criar um produto usando o ID da categoria capturado
+# @name createProduct
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": "LIVRO-FIC-001",
+  "name": "O Senhor dos Anéis",
+  "description": "A Sociedade do Anel",
+  "price": 79.90,
+  "categoryId": "{{categoryId}}"
+}
+
+### Captura o ID do produto criado na variável @productId
+@productId = {{createProduct.response.body.$.id}}
+
+### Separador para clareza
+###
+
+### 6. Listar todos os produtos
+GET {{baseUrl}}/products
+
+### Separador para clareza
+###
+
+### 7. Buscar o produto recém-criado pelo ID
+GET {{baseUrl}}/products/{{productId}}
+
+
+### =======================================
+###           FLUXO DE ESTOQUE
+### =======================================
+
+### 8. Buscar o estoque do produto recém-criado
+GET {{baseUrl}}/stock/product/{{productId}}
+
+### Separador para clareza
+###
+
+### 9. Registrar ENTRADA no estoque para o produto
+POST {{baseUrl}}/stock/movements
+Content-Type: application/json
+
+{
+  "productId": "{{productId}}",
+  "type": "IN",
+  "quantity": 50,
+  "reason": "Recebimento de fornecedor",
+  "reference": "NF-554433"
+}
+
+### Separador para clareza
+###
+
+### 10. Registrar SAÍDA no estoque para o produto
+POST {{baseUrl}}/stock/movements
+Content-Type: application/json
+
+{
+  "productId": "{{productId}}",
+  "type": "OUT",
+  "quantity": 2,
+  "reason": "Venda",
+  "reference": "PED-9876"
+}
+
+### Separador para clareza
+###
+
+### 11. Listar TODAS as movimentações de estoque
+GET {{baseUrl}}/stock/movements
+
+### Separador para clareza
+###
+
+### 12. Listar movimentações do produto específico
+GET {{baseUrl}}/stock/movements?productId={{productId}}
+
+
+### =======================================
+###           OPERAÇÕES DE EXCLUSÃO
+### =======================================
+
+### Excluir produto (Execute após os testes)
+DELETE {{baseUrl}}/products/{{productId}}
+
+### Separador para clareza
+###
+
+### Excluir categoria (Execute após os testes)
+DELETE {{baseUrl}}/categories/{{categoryId}}
